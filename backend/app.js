@@ -14,6 +14,44 @@ app.use(express.json());
 const BERKELEY_API_BASE_URL = 'https://data.cityofberkeley.info/api/v3/views/dz4s-un9u';
 const APP_TOKEN = process.env.BERKELEY_APP_TOKEN || 'k125LqcmhWzQVPsm4BIA0xFD3';
 
+// Google Maps API configuration
+const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY || 'AIzaSyByxk8xDC3PJ7KYD3XKkKVdcVUqI_iRRiY';
+
+// Helper function to decode Google Maps polyline
+function decodePolyline(encoded) {
+  if (!encoded) return [];
+  
+  const poly = [];
+  let index = 0;
+  const len = encoded.length;
+  let lat = 0;
+  let lng = 0;
+
+  while (index < len) {
+    let b, shift = 0, result = 0;
+    do {
+      b = encoded.charCodeAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20);
+    const dlat = ((result & 1) ? ~(result >> 1) : (result >> 1));
+    lat += dlat;
+
+    shift = 0;
+    result = 0;
+    do {
+      b = encoded.charCodeAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20);
+    const dlng = ((result & 1) ? ~(result >> 1) : (result >> 1));
+    lng += dlng;
+
+    poly.push([lat / 1e5, lng / 1e5]);
+  }
+  return poly;
+}
+
 // Helper function to make API requests to Berkeley API
 async function fetchBerkeleyData(endpoint, params = {}) {
   try {
@@ -515,6 +553,133 @@ app.use((error, req, res, next) => {
     error: 'Internal server error',
     details: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'
   });
+});
+
+// Get Google Maps directions for street-level routing
+app.post('/api/directions', async (req, res) => {
+  try {
+    const { startLat, startLng, endLat, endLng } = req.body;
+    
+    console.log('🗺️ Directions request:', { startLat, startLng, endLat, endLng });
+    
+    if (!startLat || !startLng || !endLat || !endLng) {
+      return res.status(400).json({ error: 'Missing required coordinates' });
+    }
+    
+    if (!GOOGLE_MAPS_API_KEY) {
+      console.error('❌ Google Maps API key not configured');
+      return res.status(500).json({ error: 'Google Maps API key not configured' });
+    }
+    
+    console.log('🔑 Using Google Maps API key:', GOOGLE_MAPS_API_KEY ? 'Present' : 'Missing');
+    
+    const origin = `${startLat},${startLng}`;
+    const destination = `${endLat},${endLng}`;
+    
+    const directionsUrl = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&key=${GOOGLE_MAPS_API_KEY}`;
+    
+    console.log('🌐 Making request to:', directionsUrl.replace(GOOGLE_MAPS_API_KEY, 'API_KEY_HIDDEN'));
+    
+    const response = await axios.get(directionsUrl);
+    const data = response.data;
+    
+    console.log('📊 Google Maps API response status:', data.status);
+    console.log('📊 Number of routes:', data.routes ? data.routes.length : 0);
+    
+    if (data.status !== 'OK') {
+      console.error('❌ Google Maps API error:', data.error_message);
+      return res.status(400).json({ 
+        error: 'Directions request failed', 
+        status: data.status,
+        message: data.error_message || 'Unknown error'
+      });
+    }
+    
+    // Extract route information and analyze streetlights along each route
+    const routes = await Promise.all(data.routes.map(async (route, index) => {
+      const leg = route.legs[0];
+      const steps = leg.steps.map(step => ({
+        startLat: step.start_location.lat,
+        startLng: step.start_location.lng,
+        endLat: step.end_location.lat,
+        endLng: step.end_location.lng,
+        instruction: step.html_instructions.replace(/<[^>]*>/g, ''), // Remove HTML tags
+        distance: step.distance.text,
+        duration: step.duration.text
+      }));
+      
+      // Analyze streetlights along this route
+      let streetlightCount = 0;
+      let totalWattage = 0;
+      
+      try {
+        // Get streetlights near this route by analyzing the polyline points
+        const polylinePoints = decodePolyline(route.overview_polyline.points);
+        
+        // Create a bounding box around the route
+        const lats = polylinePoints.map(p => p[0]);
+        const lngs = polylinePoints.map(p => p[1]);
+        const minLat = Math.min(...lats) - 0.005;
+        const maxLat = Math.max(...lats) + 0.005;
+        const minLng = Math.min(...lngs) - 0.005;
+        const maxLng = Math.max(...lngs) + 0.005;
+        
+        // Query Berkeley API for streetlights in this area using SoQL
+        console.log(`🔍 Analyzing route ${index + 1} - Bounding box: ${minLat},${minLng} to ${maxLat},${maxLng}`);
+        
+        const streetlightsData = await fetchBerkeleyData('', { 
+          $query: `SELECT * WHERE latitude BETWEEN ${minLat} AND ${maxLat} AND longitude BETWEEN ${minLng} AND ${maxLng}`,
+          $limit: 1000
+        });
+        
+        console.log(`💡 Found ${streetlightsData ? streetlightsData.length : 0} streetlights for route ${index + 1}`);
+        
+        if (streetlightsData && Array.isArray(streetlightsData)) {
+          streetlightCount = streetlightsData.length;
+          totalWattage = streetlightsData.reduce((sum, light) => sum + (parseInt(light.wattage) || 0), 0);
+        }
+      } catch (error) {
+        console.warn('Error analyzing streetlights for route:', error.message);
+      }
+      
+      const avgWattage = streetlightCount > 0 ? totalWattage / streetlightCount : 0;
+      const streetlightScore = streetlightCount * 0.8 + (avgWattage / 10) * 0.2; // Weighted score
+      
+      return {
+        name: `Route ${index + 1}`,
+        description: `Google Maps route via ${leg.steps.map(s => s.html_instructions.replace(/<[^>]*>/g, '')).slice(0, 3).join(' → ')}`,
+        distance: leg.distance.text,
+        duration: leg.duration.text,
+        steps: steps,
+        polyline: route.overview_polyline.points,
+        summary: route.summary,
+        streetlights: streetlightCount,
+        avgWattage: avgWattage,
+        streetlightScore: streetlightScore
+      };
+    }));
+    
+    // Sort routes by streetlight score (most streetlights first)
+    routes.sort((a, b) => b.streetlightScore - a.streetlightScore);
+    
+    // Update route names to reflect streetlight ranking
+    routes.forEach((route, index) => {
+      route.name = `Best Route ${index + 1}`;
+      route.description = `${route.description} (${route.streetlights} streetlights)`;
+    });
+    
+    res.json({
+      routes: routes,
+      status: 'OK'
+    });
+    
+  } catch (error) {
+    console.error('Directions API Error:', error.response?.data || error.message);
+    res.status(500).json({ 
+      error: 'Failed to get directions',
+      details: error.response?.data || error.message
+    });
+  }
 });
 
 // 404 handler
