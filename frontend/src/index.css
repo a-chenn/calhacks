@@ -1,0 +1,86 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap");
+
+:root {
+  /* Brighter sophisticated color palette */
+  --primary-color: #4285f4;
+  --secondary-color: #90b1e4;
+  --background-color: #f8faff;
+  --surface-color: #ffffff;
+  --text-primary: #2b4c7e;
+  --text-secondary: #637fa3;
+  --accent-color: #82b1ff;
+  --error-color: #ff5c8d;
+  --success-color: #4ecca3;
+  --hover-color: #bbdefb;
+  --button-gradient: linear-gradient(135deg, #4285f4 0%, #82b1ff 100%);
+
+  /* Additional theme colors */
+  --subtle-accent: #e4e4e4;
+  --warm-shadow: rgba(82, 109, 130, 0.1);
+  --card-gradient: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%);
+  --button-gradient: linear-gradient(145deg, #526d82 0%, #455b6f 100%);
+  --header-gradient: linear-gradient(to right, #27374d, #526d82);
+
+  /* Enhanced shadows */
+  --shadow-sm: 0 2px 4px rgba(82, 109, 130, 0.05);
+  --shadow-md: 0 4px 12px rgba(82, 109, 130, 0.08);
+  --shadow-lg: 0 8px 24px rgba(82, 109, 130, 0.12);
+
+  /* Refined border radius */
+  --border-radius: 16px;
+  --border-radius-sm: 8px;
+  --border-radius-lg: 24px;
+
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+
+  /* Typography */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600;
+}
+
+body {
+  margin: 0;
+  font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans",
+    "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--background-color);
+  color: var(--text-primary);
+  letter-spacing: 0.2px;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
+    monospace;
+}
+
+/* Add smooth scrolling to the whole page */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Global typography styles */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+}
+
+p {
+  line-height: 1.6;
+  color: var(--text-secondary);
+}

@@ -1,0 +1,110 @@
+.address-input {
+  padding: var(--spacing-md) var(--spacing-lg);
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto var(--spacing-xl);
+  border-radius: var(--border-radius);
+  background: linear-gradient(145deg, #ffffff 0%, var(--accent-color) 300%);
+  box-shadow: var(--shadow-md);
+  transition: all 0.3s ease;
+  border: 1px solid rgba(195, 220, 255, 0.5);
+  backdrop-filter: blur(8px);
+}
+
+.address-input:hover {
+  box-shadow: var(--shadow-lg);
+  border-color: var(--primary-color);
+}
+
+.google-places-autocomplete {
+  width: 100%;
+  font-family: "Poppins", sans-serif;
+}
+
+.google-places-autocomplete > div {
+  border: none;
+  box-shadow: none;
+  padding: var(--spacing-xs);
+  background: transparent;
+}
+
+.google-places-autocomplete input {
+  padding: var(--spacing-sm) var(--spacing-md);
+  width: 100%;
+  font-size: 1.05rem;
+  font-family: "Poppins", sans-serif;
+  color: var(--text-primary);
+  letter-spacing: 0.2px;
+}
+
+/* Style the dropdown menu */
+.google-places-autocomplete__menu {
+  margin-top: 4px;
+  background-color: white;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-lg);
+  z-index: 1000;
+  border: 1px solid var(--accent-color);
+  overflow: hidden;
+}
+
+.google-places-autocomplete__option {
+  padding: var(--spacing-sm) var(--spacing-md);
+  cursor: pointer;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+}
+
+.google-places-autocomplete__option--is-focused {
+  background-color: var(--hover-color);
+  color: var(--primary-color);
+}
+
+.input-base input {
+  padding: 16px 12px;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+  font-family: "Poppins", sans-serif;
+  letter-spacing: 0.2px;
+}
+
+.input-base input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.8;
+  font-weight: 400;
+}
+
+.search-button {
+  color: white;
+  padding: 12px;
+  transition: all 0.3s ease;
+  background: var(--button-gradient);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3);
+}
+
+.search-button:hover {
+  transform: scale(1.05);
+  color: white;
+  box-shadow: 0 4px 12px rgba(66, 133, 244, 0.4);
+  filter: brightness(1.1);
+}
+
+.loading-indicator {
+  margin-right: 8px;
+  color: var(--primary-color);
+}
+
+.loading-location {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  color: var(--text-secondary);
+}
+
+.loading-location span {
+  font-size: 14px;
+}

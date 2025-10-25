@@ -1,0 +1,79 @@
+.friend-watch {
+  padding: var(--spacing-md);
+  border-radius: var(--border-radius-lg);
+  background: var(--card-gradient);
+  margin: var(--spacing-md) 0;
+  box-shadow: var(--shadow-md);
+  transition: all 0.3s ease;
+  border: 1px solid var(--accent-color);
+  backdrop-filter: blur(8px);
+}
+
+.friend-watch:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.qr-container {
+  display: flex;
+  justify-content: center;
+  margin: var(--spacing-lg) 0;
+  padding: var(--spacing-md);
+  background-color: white;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.sharing-content {
+  text-align: center;
+  padding: var(--spacing-md) 0;
+}
+
+.dialog-content {
+  min-height: 200px;
+}
+h {
+  padding: 24px;
+  background: var(--surface-color);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.friend-watch:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.friend-watch button {
+  padding: 12px 24px;
+  font-size: 1rem;
+  text-transform: none;
+  font-weight: 500;
+  background-color: var(--accent-color);
+  transition: all 0.3s ease;
+}
+
+.friend-watch button:hover {
+  background-color: var(--secondary-color);
+  transform: scale(1.02);
+}
+
+.friend-watch button .MuiSvgIcon-root {
+  margin-right: 12px;
+  font-size: 1.2rem;
+}
+
+.dialog-title {
+  background-color: var(--primary-color);
+  color: white;
+  padding: 16px 24px;
+}
+
+.dialog-content {
+  padding: 24px;
+}
+
+.dialog-actions {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}

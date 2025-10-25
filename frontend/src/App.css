@@ -1,0 +1,69 @@
+.app-container {
+  padding: var(--spacing-xl) var(--spacing-md);
+  min-height: 100vh;
+  background: var(--background-color);
+  background-image: linear-gradient(
+    120deg,
+    rgba(82, 109, 130, 0.05) 0%,
+    rgba(82, 109, 130, 0.02) 100%
+  );
+}
+
+.main-content {
+  overflow: hidden;
+  background: var(--card-gradient);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-lg);
+  transition: all 0.3s ease;
+  border: 1px solid var(--accent-color);
+  backdrop-filter: blur(12px);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--spacing-lg);
+}
+
+.dashboard-content {
+  min-height: 600px;
+  background: transparent;
+  position: relative;
+}
+
+.header {
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.header h1 {
+  font-size: 1.5rem;
+  color: var(--primary-color);
+  margin: 0;
+}
+
+@media (max-width: 960px) {
+  .dashboard-content {
+    flex-direction: column;
+  }
+
+  .app-container {
+    padding: 1rem 0.5rem;
+  }
+}
+
+/* Add smooth transitions */
+.fade-enter {
+  opacity: 0;
+}
+
+.fade-enter-active {
+  opacity: 1;
+  transition: opacity 300ms ease-in;
+}
+
+.fade-exit {
+  opacity: 1;
+}
+
+.fade-exit-active {
+  opacity: 0;
+  transition: opacity 300ms ease-in;
+}
