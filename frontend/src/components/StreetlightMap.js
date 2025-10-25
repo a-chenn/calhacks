@@ -123,7 +123,7 @@ const MapUpdater = ({ startLocation, endLocation, streetlights }) => {
 const StreetlightMap = ({ 
   startLocation, 
   endLocation, 
-  onLocationSelect,
+  onLocationSelect = null,
   streetlights = [],
   routes = [],
   isLoading = false 
