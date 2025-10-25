@@ -5,6 +5,8 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@googlemaps/js-api-loader": "^2.0.1",
+    "@googlemaps/react-wrapper": "^1.2.0",
     "@mapbox/mapbox-gl-geocoder": "^5.1.2",
     "@mapbox/polyline": "^1.2.1",
     "@mui/icons-material": "^5.18.0",
