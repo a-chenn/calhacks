@@ -115,8 +115,7 @@ const GoogleMapComponent = ({
   onLocationSelect,
   streetlights = [],
   routes = [],
-  isLoading = false,
-  selectedRouteIndex = null
+  isLoading = false
 }) => {
   console.log('GoogleMapComponent rendered with streetlights:', streetlights.length);
   
@@ -381,38 +380,31 @@ const GoogleMapComponent = ({
               return;
             }
             
-            // Only show this route if it's selected, or if no route is selected (show all)
-            const shouldShowRoute = selectedRouteIndex === null || selectedRouteIndex === index;
-            
-            if (shouldShowRoute) {
-              const polyline = new window.google.maps.Polyline({
-                path: decodedPath,
-                geodesic: true,
-                strokeColor: getRouteColor(index),
-                strokeOpacity: selectedRouteIndex === index ? 1.0 : 0.8,
-                strokeWeight: selectedRouteIndex === index ? 6 : 4,
-                map: map
-              });
+            const polyline = new window.google.maps.Polyline({
+              path: decodedPath,
+              geodesic: true,
+              strokeColor: getRouteColor(index),
+              strokeOpacity: 0.8,
+              strokeWeight: 4,
+              map: map
+            });
 
-              // Store polyline reference for cleanup
-              if (!window.routePolylines) {
-                window.routePolylines = [];
-              }
-              // Count streetlights near this route
-              const streetlightCount = countStreetlightsNearRoute(decodedPath, streetlights, 50);
-              console.log(`💡 Route ${index} has ${streetlightCount.count} streetlights within 50m`);
-              
-              window.routePolylines.push(polyline);
-              successfulRoutes++;
-              console.log(`✅ Successfully added polyline for route ${index}`, {
-                color: getRouteColor(index),
-                pathLength: decodedPath.length,
-                streetlights: streetlightCount.count,
-                totalPolylines: window.routePolylines.length
-              });
-            } else {
-              console.log(`🚫 Route ${index} hidden (not selected)`);
+            // Store polyline reference for cleanup
+            if (!window.routePolylines) {
+              window.routePolylines = [];
             }
+            // Count streetlights near this route
+            const streetlightCount = countStreetlightsNearRoute(decodedPath, streetlights, 50);
+            console.log(`💡 Route ${index} has ${streetlightCount.count} streetlights within 50m`);
+            
+            window.routePolylines.push(polyline);
+            successfulRoutes++;
+            console.log(`✅ Successfully added polyline for route ${index}`, {
+              color: getRouteColor(index),
+              pathLength: decodedPath.length,
+              streetlights: streetlightCount.count,
+              totalPolylines: window.routePolylines.length
+            });
           } catch (error) {
             failedRoutes++;
             console.error(`❌ Error decoding polyline for route ${index}:`, error);
@@ -513,7 +505,7 @@ const GoogleMapComponent = ({
   );
 };
 
-const GoogleMap = ({ startLocation, endLocation, onLocationSelect, streetlights = [], routes = [], isLoading = false, selectedRouteIndex = null }) => {
+const GoogleMap = ({ startLocation, endLocation, onLocationSelect, streetlights = [], routes = [], isLoading = false }) => {
   const [isGoogleMapsLoaded, setIsGoogleMapsLoaded] = useState(false);
 
   useEffect(() => {
@@ -545,15 +537,14 @@ const GoogleMap = ({ startLocation, endLocation, onLocationSelect, streetlights 
 
   console.log('✅ Google Maps loaded, rendering map component');
   return (
-    <GoogleMapComponent
-      startLocation={startLocation}
-      endLocation={endLocation}
-      onLocationSelect={onLocationSelect}
-      streetlights={streetlights}
-      routes={routes}
-      isLoading={isLoading}
-      selectedRouteIndex={selectedRouteIndex}
-    />
+      <GoogleMapComponent
+        startLocation={startLocation}
+        endLocation={endLocation}
+        onLocationSelect={onLocationSelect}
+        streetlights={streetlights}
+        routes={routes}
+        isLoading={isLoading}
+      />
   );
 };
 
