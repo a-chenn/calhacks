@@ -26,7 +26,7 @@ import './GoogleMap.css';
 const GOOGLE_MAPS_API_KEY = process.env.REACT_APP_GOOGLE_MAPS_API_KEY || 'AIzaSyByxk8xDC3PJ7KYD3XKkKVdcVUqI_iRRiY';
 
 // Backend API base URL
-const API_BASE_URL = 'http://localhost:3001';
+const API_BASE_URL = 'https://stepright-production.up.railway.app';
 
 // Function to calculate distance between two points (in meters)
 function calculateDistance(lat1, lng1, lat2, lng2) {

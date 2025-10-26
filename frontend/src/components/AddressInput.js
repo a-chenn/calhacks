@@ -88,7 +88,7 @@ const AddressInput = ({ onSubmit, isLoading }) => {
 
   const getCoordinatesFromPlaceId = async (placeId) => {
     try {
-      const response = await fetch('http://localhost:3001/api/place-details', {
+      const response = await fetch('https://stepright-production.up.railway.app/api/place-details', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

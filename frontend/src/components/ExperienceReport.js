@@ -60,7 +60,7 @@ const ExperienceReport = ({ onReportSubmit }) => {
     setSubmitStatus(null);
 
     try {
-      const response = await fetch('http://localhost:3001/api/experience-report', {
+      const response = await fetch('https://stepright-production.up.railway.app/api/experience-report', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

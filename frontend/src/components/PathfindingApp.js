@@ -62,7 +62,7 @@ const PathfindingApp = () => {
     setError(null);
 
     try {
-      const response = await fetch('http://localhost:3001/api/streetlights/best-path', {
+      const response = await fetch('https://stepright-production.up.railway.app/api/streetlights/best-path', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

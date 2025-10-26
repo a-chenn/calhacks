@@ -134,7 +134,7 @@ const SimplePathfindingApp = () => {
       // Get both streetlight pathfinding and Google Maps directions
       const [pathResponse, directionsResponse] = await Promise.all([
         // Fetch pathfinding data
-        fetch('http://localhost:3001/api/streetlights/best-path', {
+        fetch('https://stepright-production.up.railway.app/api/streetlights/best-path', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -153,7 +153,7 @@ const SimplePathfindingApp = () => {
             startLat: start.lat, startLng: start.lng, 
             endLat: end.lat, endLng: end.lng
           });
-          return fetch('http://localhost:3001/api/directions', {
+          return fetch('https://stepright-production.up.railway.app/api/directions', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

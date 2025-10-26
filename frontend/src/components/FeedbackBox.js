@@ -21,7 +21,7 @@ const FeedbackBox = ({ location }) => {
         throw new Error('Please select a location on the map first');
       }
 
-      const response = await fetch('http://localhost:3001/api/feedback', {
+      const response = await fetch('https://stepright-production.up.railway.app/api/feedback', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
