@@ -8,18 +8,19 @@ const PORT = process.env.PORT || 3001;
 
 // Middleware
 app.use(cors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      if (origin.includes('vercel.app') || origin.includes('localhost:3000')) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
-    methods: ['GET', 'POST'],
-    credentials: true
-  }));
-  app.use(express.json());
+  origin: process.env.NODE_ENV === 'production' 
+    ? [
+        'https://frontend-jg8ucnn4d-rheas-projects-b36a9f3c.vercel.app',
+        'https://step-right.vercel.app',
+        'https://calhacks-1.vercel.app',
+        'https://calhacks-1-frontend.vercel.app'
+        // Add your custom domain later: 'https://yourdomain.com'
+      ] 
+    : 'http://localhost:3000',
+  methods: ['GET', 'POST'],
+  credentials: true
+}));
+app.use(express.json());
 
   // Health check endpoint for Railway
   app.get('/health', (req, res) => {
