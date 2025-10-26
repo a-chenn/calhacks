@@ -92,9 +92,11 @@ const PathfindingApp = () => {
   const getRouteStats = () => {
     if (!routeData) return null;
 
-    const bestRoute = routeData.routes[0];
+    const bestRoute = routeData.routes?.[0];
     return {
-      totalLights: routeData.streetlights?.length || 0,
+      totalLights: routeData.totalStreetlights || 0,
+      bestRouteLights: bestRoute?.streetlights || 0,
+      bestRouteScore: bestRoute?.score || 0,
       path: routeData.route?.overview_polyline?.points || ''
     };
   };
@@ -116,14 +118,12 @@ const PathfindingApp = () => {
         Find the safest, most well-lit routes through Berkeley
       </Typography>
 
-      {/* Add StreetlightMap component */}
+      {/* Map Panel */}
       <Box sx={{ mb: 3, height: '500px' }}>
-        <StreetlightMap
+        <GoogleMap
           startLocation={startLocation}
           endLocation={endLocation}
-          streetlights={routeData?.streetlights || []}
-          routes={routePath}
-          isLoading={isLoading}
+          onLocationSelect={handleLocationSelect}
         />
       </Box>
 
@@ -236,15 +236,33 @@ const PathfindingApp = () => {
           </Card>
         </Grid>
 
-        {/* Map Panel */}
+        {/* Results Panel */}
         <Grid item xs={12} md={8}>
           <Card sx={{ height: '600px' }}>
-            <CardContent sx={{ height: '100%', p: 0 }}>
-              <GoogleMap
-                startLocation={startLocation}
-                endLocation={endLocation}
-                onLocationSelect={handleLocationSelect}
-              />
+            <CardContent>
+              <Typography variant="h6" gutterBottom>
+                Route Results
+              </Typography>
+              {isLoading && (
+                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px' }}>
+                  <CircularProgress />
+                </Box>
+              )}
+              {!isLoading && !routeData && (
+                <Typography color="text.secondary">
+                  Select locations and click "Find Best Route" to see results
+                </Typography>
+              )}
+              {routeData && (
+                <Box>
+                  <Typography variant="body1" gutterBottom>
+                    Found {routeData.routes?.length || 0} route options
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Total streetlights in area: {routeData.totalStreetlights || 0}
+                  </Typography>
+                </Box>
+              )}
             </CardContent>
           </Card>
         </Grid>
