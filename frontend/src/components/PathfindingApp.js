@@ -92,7 +92,7 @@ const PathfindingApp = () => {
   const getRouteStats = () => {
     if (!routeData) return null;
 
-    const bestRoute = routeData.routes[0];
+    const bestRoute = routeData.routes?.[0];
     return {
       totalLights: routeData.totalStreetlights,
       bestRouteLights: bestRoute?.streetlights || 0,

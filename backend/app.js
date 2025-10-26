@@ -555,6 +555,184 @@ app.use((error, req, res, next) => {
   });
 });
 
+// User experience reporting endpoint
+app.post('/api/experience-report', async (req, res) => {
+  try {
+    const { street, location, safetyRating, comments, lat, lng, timestamp } = req.body;
+    
+    console.log('📝 New experience report:', { street, location, safetyRating, comments });
+    
+    // Validate required fields
+    if (!street || !safetyRating || safetyRating < 1 || safetyRating > 10) {
+      return res.status(400).json({ 
+        error: 'Missing required fields: street and safetyRating (1-10)' 
+      });
+    }
+    
+    // Store the report (in a real app, you'd save to a database)
+    const report = {
+      id: Date.now().toString(),
+      street: street.trim(),
+      location: location ? location.trim() : null,
+      safetyRating: parseInt(safetyRating),
+      comments: comments ? comments.trim() : null,
+      lat: lat ? parseFloat(lat) : null,
+      lng: lng ? parseFloat(lng) : null,
+      timestamp: timestamp || new Date().toISOString(),
+      ip: req.ip || req.connection.remoteAddress
+    };
+    
+    // For now, just log it (in production, save to database)
+    console.log('✅ Experience report saved:', report);
+    
+    res.json({
+      success: true,
+      message: 'Thank you for your safety report!',
+      reportId: report.id
+    });
+    
+  } catch (error) {
+    console.error('Error saving experience report:', error);
+    res.status(500).json({ 
+      error: 'Failed to save experience report',
+      details: error.message
+    });
+  }
+});
+
+// Get experience reports for a specific area
+app.get('/api/experience-reports', async (req, res) => {
+  try {
+    const { lat, lng, radius = 0.01, street } = req.query;
+    
+    // In a real app, you'd query a database
+    // For now, return mock data based on the query
+    const mockReports = [
+      {
+        id: '1',
+        street: 'Telegraph Ave',
+        location: 'Near UC Berkeley',
+        safetyRating: 7,
+        comments: 'Well-lit area with good foot traffic',
+        lat: 37.8685,
+        lng: -122.2595,
+        timestamp: new Date(Date.now() - 86400000).toISOString()
+      },
+      {
+        id: '2', 
+        street: 'Shattuck Ave',
+        location: 'Downtown Berkeley',
+        safetyRating: 8,
+        comments: 'Very safe, lots of streetlights',
+        lat: 37.8703,
+        lng: -122.2708,
+        timestamp: new Date(Date.now() - 172800000).toISOString()
+      },
+      {
+        id: '3',
+        street: 'University Ave',
+        location: 'Near BART station',
+        safetyRating: 6,
+        comments: 'Some areas could use more lighting',
+        lat: 37.8709,
+        lng: -122.2730,
+        timestamp: new Date(Date.now() - 259200000).toISOString()
+      }
+    ];
+    
+    let filteredReports = mockReports;
+    
+    // Filter by street if provided
+    if (street) {
+      filteredReports = mockReports.filter(report => 
+        report.street.toLowerCase().includes(street.toLowerCase())
+      );
+    }
+    
+    // Filter by location if provided
+    if (lat && lng) {
+      const centerLat = parseFloat(lat);
+      const centerLng = parseFloat(lng);
+      const searchRadius = parseFloat(radius);
+      
+      filteredReports = filteredReports.filter(report => {
+        if (!report.lat || !report.lng) return false;
+        
+        const distance = Math.sqrt(
+          Math.pow(report.lat - centerLat, 2) + 
+          Math.pow(report.lng - centerLng, 2)
+        );
+        
+        return distance <= searchRadius;
+      });
+    }
+    
+    // Calculate average safety rating
+    const avgRating = filteredReports.length > 0 
+      ? filteredReports.reduce((sum, report) => sum + report.safetyRating, 0) / filteredReports.length
+      : 0;
+    
+    res.json({
+      reports: filteredReports,
+      averageRating: Math.round(avgRating * 10) / 10,
+      totalReports: filteredReports.length
+    });
+    
+  } catch (error) {
+    console.error('Error fetching experience reports:', error);
+    res.status(500).json({ 
+      error: 'Failed to fetch experience reports',
+      details: error.message
+    });
+  }
+});
+
+// Geocode addresses to coordinates
+app.post('/api/geocode', async (req, res) => {
+  try {
+    const { address } = req.body;
+    
+    if (!address) {
+      return res.status(400).json({ error: 'Address is required' });
+    }
+    
+    if (!GOOGLE_MAPS_API_KEY) {
+      return res.status(500).json({ error: 'Google Maps API key not configured' });
+    }
+    
+    const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${GOOGLE_MAPS_API_KEY}`;
+    
+    console.log('🌍 Geocoding address:', address);
+    
+    const response = await axios.get(geocodeUrl);
+    const data = response.data;
+    
+    if (data.status !== 'OK' || !data.results || data.results.length === 0) {
+      return res.status(400).json({ 
+        error: 'Address not found',
+        details: data.status 
+      });
+    }
+    
+    const result = data.results[0];
+    const location = result.geometry.location;
+    
+    res.json({
+      lat: location.lat,
+      lng: location.lng,
+      formatted_address: result.formatted_address,
+      status: 'OK'
+    });
+    
+  } catch (error) {
+    console.error('Geocoding Error:', error.response?.data || error.message);
+    res.status(500).json({ 
+      error: 'Failed to geocode address',
+      details: error.response?.data || error.message
+    });
+  }
+});
+
 // Get Google Maps directions for street-level routing
 app.post('/api/directions', async (req, res) => {
   try {
@@ -576,100 +754,300 @@ app.post('/api/directions', async (req, res) => {
     const origin = `${startLat},${startLng}`;
     const destination = `${endLat},${endLng}`;
     
-    const directionsUrl = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&key=${GOOGLE_MAPS_API_KEY}`;
+    // Use Google Maps Routes API for better alternative route support
+    const routesUrl = `https://routes.googleapis.com/directions/v2:computeRoutes`;
     
-    console.log('🌐 Making request to:', directionsUrl.replace(GOOGLE_MAPS_API_KEY, 'API_KEY_HIDDEN'));
+    // Try multiple requests with different waypoints to force more alternative routes
+    const requests = [];
     
-    const response = await axios.get(directionsUrl);
-    const data = response.data;
+    // Request 1: Direct route
+    requests.push({
+      origin: {
+        location: {
+          latLng: {
+            latitude: startLat,
+            longitude: startLng
+          }
+        }
+      },
+      destination: {
+        location: {
+          latLng: {
+            latitude: endLat,
+            longitude: endLng
+          }
+        }
+      },
+      travelMode: "WALK",
+      computeAlternativeRoutes: true,
+      routeModifiers: {
+        avoidTolls: false,
+        avoidFerries: false
+      },
+      languageCode: "en-US",
+      units: "IMPERIAL"
+    });
     
-    console.log('📊 Google Maps API response status:', data.status);
-    console.log('📊 Number of routes:', data.routes ? data.routes.length : 0);
+    // Request 2: Route via north waypoint
+    const northLat = startLat + (endLat - startLat) * 0.3 + 0.002;
+    const northLng = startLng + (endLng - startLng) * 0.3;
+    requests.push({
+      origin: {
+        location: {
+          latLng: {
+            latitude: startLat,
+            longitude: startLng
+          }
+        }
+      },
+      destination: {
+        location: {
+          latLng: {
+            latitude: endLat,
+            longitude: endLng
+          }
+        }
+      },
+      intermediates: [{
+        location: {
+          latLng: {
+            latitude: northLat,
+            longitude: northLng
+          }
+        }
+      }],
+      travelMode: "WALK",
+      computeAlternativeRoutes: true,
+      routeModifiers: {
+        avoidTolls: false,
+        avoidFerries: false
+      },
+      languageCode: "en-US",
+      units: "IMPERIAL"
+    });
     
-    if (data.status !== 'OK') {
-      console.error('❌ Google Maps API error:', data.error_message);
-      return res.status(400).json({ 
-        error: 'Directions request failed', 
-        status: data.status,
-        message: data.error_message || 'Unknown error'
+    // Request 3: Route via south waypoint
+    const southLat = startLat + (endLat - startLat) * 0.7 - 0.002;
+    const southLng = startLng + (endLng - startLng) * 0.7;
+    requests.push({
+      origin: {
+        location: {
+          latLng: {
+            latitude: startLat,
+            longitude: startLng
+          }
+        }
+      },
+      destination: {
+        location: {
+          latLng: {
+            latitude: endLat,
+            longitude: endLng
+          }
+        }
+      },
+      intermediates: [{
+        location: {
+          latLng: {
+            latitude: southLat,
+            longitude: southLng
+          }
+        }
+      }],
+      travelMode: "WALK",
+      computeAlternativeRoutes: true,
+      routeModifiers: {
+        avoidTolls: false,
+        avoidFerries: false
+      },
+      languageCode: "en-US",
+      units: "IMPERIAL"
+    });
+    
+    // Request 4: Route via east waypoint
+    const eastLat = startLat + (endLat - startLat) * 0.5;
+    const eastLng = startLng + (endLng - startLng) * 0.5 + 0.003;
+    requests.push({
+      origin: {
+        location: {
+          latLng: {
+            latitude: startLat,
+            longitude: startLng
+          }
+        }
+      },
+      destination: {
+        location: {
+          latLng: {
+            latitude: endLat,
+            longitude: endLng
+          }
+        }
+      },
+      intermediates: [{
+        location: {
+          latLng: {
+            latitude: eastLat,
+            longitude: eastLng
+          }
+        }
+      }],
+      travelMode: "WALK",
+      computeAlternativeRoutes: true,
+      routeModifiers: {
+        avoidTolls: false,
+        avoidFerries: false
+      },
+      languageCode: "en-US",
+      units: "IMPERIAL"
+    });
+    
+    // Request 5: Route via west waypoint
+    const westLat = startLat + (endLat - startLat) * 0.5;
+    const westLng = startLng + (endLng - startLng) * 0.5 - 0.003;
+    requests.push({
+      origin: {
+        location: {
+          latLng: {
+            latitude: startLat,
+            longitude: startLng
+          }
+        }
+      },
+      destination: {
+        location: {
+          latLng: {
+            latitude: endLat,
+            longitude: endLng
+          }
+        }
+      },
+      intermediates: [{
+        location: {
+          latLng: {
+            latitude: westLat,
+            longitude: westLng
+          }
+        }
+      }],
+      travelMode: "WALK",
+      computeAlternativeRoutes: true,
+      routeModifiers: {
+        avoidTolls: false,
+        avoidFerries: false
+      },
+      languageCode: "en-US",
+      units: "IMPERIAL"
+    });
+    
+    console.log('🌐 Making multiple Routes API requests to force alternatives');
+    
+    // Make all requests and collect unique routes
+    const allRoutes = [];
+    const seenPolylines = new Set();
+    
+    for (let i = 0; i < requests.length; i++) {
+      try {
+        console.log(`📋 Making request ${i + 1}/${requests.length}`);
+        const response = await axios.post(routesUrl, requests[i], {
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': GOOGLE_MAPS_API_KEY,
+            'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters,routes.polyline,routes.routeLabels,routes.legs.steps'
+          }
+        });
+        
+        const data = response.data;
+        console.log(`📊 Request ${i + 1} returned ${data.routes ? data.routes.length : 0} routes`);
+        
+        if (data.routes && data.routes.length > 0) {
+          data.routes.forEach(route => {
+            const polyline = route.polyline ? route.polyline.encodedPolyline : '';
+            if (polyline && !seenPolylines.has(polyline)) {
+              seenPolylines.add(polyline);
+              allRoutes.push({
+                ...route,
+                requestIndex: i + 1
+              });
+            }
+          });
+        }
+      } catch (error) {
+        console.log(`⚠️ Request ${i + 1} failed:`, error.response?.data?.error?.message || error.message);
+      }
+    }
+    
+    console.log(`📊 Total unique routes found: ${allRoutes.length}`);
+    
+    if (allRoutes.length === 0) {
+      console.error('❌ No routes found from any request');
+      return res.status(400).json({
+        error: 'No routes found',
+        message: 'Routes API returned no viable routes from any request'
       });
     }
     
-    // Extract route information and analyze streetlights along each route
-    const routes = await Promise.all(data.routes.map(async (route, index) => {
-      const leg = route.legs[0];
-      const steps = leg.steps.map(step => ({
-        startLat: step.start_location.lat,
-        startLng: step.start_location.lng,
-        endLat: step.end_location.lat,
-        endLng: step.end_location.lng,
-        instruction: step.html_instructions.replace(/<[^>]*>/g, ''), // Remove HTML tags
-        distance: step.distance.text,
-        duration: step.duration.text
-      }));
-      
-      // Analyze streetlights along this route
-      let streetlightCount = 0;
-      let totalWattage = 0;
-      
-      try {
-        // Get streetlights near this route by analyzing the polyline points
-        const polylinePoints = decodePolyline(route.overview_polyline.points);
-        
-        // Create a bounding box around the route
-        const lats = polylinePoints.map(p => p[0]);
-        const lngs = polylinePoints.map(p => p[1]);
-        const minLat = Math.min(...lats) - 0.005;
-        const maxLat = Math.max(...lats) + 0.005;
-        const minLng = Math.min(...lngs) - 0.005;
-        const maxLng = Math.max(...lngs) + 0.005;
-        
-        // Query Berkeley API for streetlights in this area using SoQL
-        console.log(`🔍 Analyzing route ${index + 1} - Bounding box: ${minLat},${minLng} to ${maxLat},${maxLng}`);
-        
-        const streetlightsData = await fetchBerkeleyData('', { 
-          $query: `SELECT * WHERE latitude BETWEEN ${minLat} AND ${maxLat} AND longitude BETWEEN ${minLng} AND ${maxLng}`,
-          $limit: 1000
-        });
-        
-        console.log(`💡 Found ${streetlightsData ? streetlightsData.length : 0} streetlights for route ${index + 1}`);
-        
-        if (streetlightsData && Array.isArray(streetlightsData)) {
-          streetlightCount = streetlightsData.length;
-          totalWattage = streetlightsData.reduce((sum, light) => sum + (parseInt(light.wattage) || 0), 0);
-        }
-      } catch (error) {
-        console.warn('Error analyzing streetlights for route:', error.message);
+    // Process all unique routes
+    const finalRoutes = allRoutes.map((route, index) => {
+      const leg = route.legs && route.legs[0];
+      if (!leg) {
+        console.error(`Route ${index + 1} has no legs`);
+        return null;
       }
       
-      const avgWattage = streetlightCount > 0 ? totalWattage / streetlightCount : 0;
-      const streetlightScore = streetlightCount * 0.8 + (avgWattage / 10) * 0.2; // Weighted score
+      const steps = leg.steps ? leg.steps.map(step => ({
+        startLat: step.startLocation ? step.startLocation.latLng.latitude : 0,
+        startLng: step.startLocation ? step.startLocation.latLng.longitude : 0,
+        endLat: step.endLocation ? step.endLocation.latLng.latitude : 0,
+        endLng: step.endLocation ? step.endLocation.latLng.longitude : 0,
+        instruction: step.navigationInstruction ? step.navigationInstruction.instructions : 'Continue straight',
+        distance: step.distanceMeters ? `${Math.round(step.distanceMeters * 0.000621371 * 100) / 100} mi` : 'Unknown',
+        duration: step.staticDuration ? `${Math.round(step.staticDuration.replace('s', '') / 60)} mins` : 'Unknown'
+      })) : [];
+
+      // Convert duration from seconds to readable format
+      const durationSeconds = route.duration ? parseInt(route.duration.replace('s', '')) : 0;
+      const durationMinutes = Math.round(durationSeconds / 60);
+
+      // Convert distance from meters to miles
+      const distanceMeters = route.distanceMeters || 0;
+      const distanceMiles = Math.round(distanceMeters * 0.000621371 * 100) / 100;
       
       return {
         name: `Route ${index + 1}`,
-        description: `Google Maps route via ${leg.steps.map(s => s.html_instructions.replace(/<[^>]*>/g, '')).slice(0, 3).join(' → ')}`,
-        distance: leg.distance.text,
-        duration: leg.duration.text,
+        description: `Google Routes API: ${route.routeLabels ? route.routeLabels.join(', ') : 'Walking path'} (Request ${route.requestIndex})`,
+        distance: `${distanceMiles} mi`,
+        duration: `${durationMinutes} mins`,
         steps: steps,
-        polyline: route.overview_polyline.points,
-        summary: route.summary,
-        streetlights: streetlightCount,
-        avgWattage: avgWattage,
-        streetlightScore: streetlightScore
+        polyline: route.polyline ? route.polyline.encodedPolyline : '',
+        summary: route.routeLabels ? route.routeLabels[0] : 'Routes API Route',
+        streetlights: 0, // Not counting streetlights for now
+        safetyScore: 5.0, // Default score
+        debugInfo: {
+          routesApiRoute: {
+            routeLabels: route.routeLabels,
+            duration: route.duration,
+            distanceMeters: route.distanceMeters,
+            polyline: route.polyline ? route.polyline.encodedPolyline.substring(0, 50) + '...' : 'none',
+            legs: route.legs ? route.legs.length : 0,
+            requestIndex: route.requestIndex
+          }
+        }
       };
-    }));
+    }).filter(route => route !== null);
     
-    // Sort routes by streetlight score (most streetlights first)
-    routes.sort((a, b) => b.streetlightScore - a.streetlightScore);
+    console.log(`✅ Using ${finalRoutes.length} unique routes from multiple Google Maps Routes API requests`);
     
-    // Update route names to reflect streetlight ranking
-    routes.forEach((route, index) => {
-      route.name = `Best Route ${index + 1}`;
-      route.description = `${route.description} (${route.streetlights} streetlights)`;
+    // Sort routes by safety score (highest first)
+    finalRoutes.sort((a, b) => b.safetyScore - a.safetyScore);
+    
+    // Update route names to reflect safety ranking
+    finalRoutes.forEach((route, index) => {
+      route.name = `Route ${index + 1}`;
     });
     
     res.json({
-      routes: routes,
+      routes: finalRoutes,
       status: 'OK'
     });
     
@@ -677,6 +1055,36 @@ app.post('/api/directions', async (req, res) => {
     console.error('Directions API Error:', error.response?.data || error.message);
     res.status(500).json({ 
       error: 'Failed to get directions',
+      details: error.response?.data || error.message
+    });
+  }
+});
+
+// Get coordinates from place ID
+app.post('/api/place-details', async (req, res) => {
+  try {
+    const { placeId } = req.body;
+    
+    if (!placeId) {
+      return res.status(400).json({ error: 'Place ID is required' });
+    }
+
+    const response = await axios.get(
+      `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=geometry&key=${process.env.GOOGLE_MAPS_API_KEY}`
+    );
+
+    if (response.data.result && response.data.result.geometry && response.data.result.geometry.location) {
+      res.json({
+        lat: response.data.result.geometry.location.lat,
+        lng: response.data.result.geometry.location.lng
+      });
+    } else {
+      res.status(404).json({ error: 'Coordinates not found for this place ID' });
+    }
+  } catch (error) {
+    console.error('Place Details API Error:', error.response?.data || error.message);
+    res.status(500).json({ 
+      error: 'Failed to get place details',
       details: error.response?.data || error.message
     });
   }
@@ -690,12 +1098,4 @@ app.use((req, res) => {
 // Start server
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📡 Berkeley Streetlights API integration ready`);
-  console.log(`🔗 Health check: http://localhost:${PORT}/api/health`);
-  
-  if (APP_TOKEN === 'YOUR_APP_TOKEN_HERE') {
-    console.log('⚠️  Warning: Please set BERKELEY_APP_TOKEN in your .env file');
-  }
 });
-
-module.exports = app;

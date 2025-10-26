@@ -48,21 +48,70 @@ const AddressInput = ({ onSubmit, isLoading }) => {
     }
   }, []);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (startAddress && endAddress && !isLoading) {
-      // Extract location data from Google Places result
-      const start = {
-        address: startAddress.label,
-        lat: startAddress.value.terms[0].value,
-        lng: startAddress.value.terms[1].value,
-      };
-      const end = {
-        address: endAddress.label,
-        lat: endAddress.value.terms[0].value,
-        lng: endAddress.value.terms[1].value,
-      };
-      onSubmit({ start, end });
+      console.log('🔍 Debug - startAddress:', startAddress);
+      console.log('🔍 Debug - endAddress:', endAddress);
+      
+      try {
+        // Get coordinates from place IDs using Google Places API
+        const startCoords = await getCoordinatesFromPlaceId(startAddress.value.place_id);
+        const endCoords = await getCoordinatesFromPlaceId(endAddress.value.place_id);
+        
+        if (startCoords && endCoords) {
+          const start = {
+            address: startAddress.label,
+            lat: startCoords.lat,
+            lng: startCoords.lng,
+          };
+          const end = {
+            address: endAddress.label,
+            lat: endCoords.lat,
+            lng: endCoords.lng,
+          };
+          
+          console.log('🔍 Debug - extracted start:', start);
+          console.log('🔍 Debug - extracted end:', end);
+          
+          onSubmit({ start, end });
+        } else {
+          console.error('Failed to get coordinates for addresses');
+          alert('Failed to get coordinates for the selected addresses');
+        }
+      } catch (error) {
+        console.error('Error getting coordinates:', error);
+        alert('Error getting coordinates for addresses');
+      }
+    }
+  };
+
+  const getCoordinatesFromPlaceId = async (placeId) => {
+    try {
+      const response = await fetch('http://localhost:3001/api/place-details', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ placeId })
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      
+      if (data.lat && data.lng) {
+        return {
+          lat: data.lat,
+          lng: data.lng
+        };
+      }
+      return null;
+    } catch (error) {
+      console.error('Error fetching coordinates:', error);
+      return null;
     }
   };
 
