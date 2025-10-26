@@ -1,15 +1,15 @@
-  const express = require('express');
-  const cors = require('cors');
-  const axios = require('axios');
-  require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const axios = require('axios');
+require('dotenv').config();
 
-  const app = express();
-  const PORT = process.env.PORT || 3001;
+const app = express();
+const PORT = process.env.PORT || 3001;
 
-  // Middleware
-  app.use(cors({
+// Middleware
+app.use(cors({
     origin: process.env.NODE_ENV === 'production' 
-      ? ['https://calhacks-1.vercel.app', 'https://calhacks-1-frontend.vercel.app'] 
+      ? ['https://step-right.vercel.app', 'https://step-right-production.vercel.app'] 
       : 'http://localhost:3000',
     methods: ['GET', 'POST'],
     credentials: true
