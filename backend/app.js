@@ -9,7 +9,7 @@ const PORT = process.env.PORT || 3001;
 // Middleware
 app.use(cors({
     origin: process.env.NODE_ENV === 'production' 
-      ? ['https://step-right.vercel.app', 'https://step-right-production.vercel.app'] 
+      ? 'https://frontend-jg8ucnn4d-rheas-projects-b36a9f3c.vercel.app'
       : 'http://localhost:3000',
     methods: ['GET', 'POST'],
     credentials: true
