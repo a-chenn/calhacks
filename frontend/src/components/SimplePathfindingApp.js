@@ -21,6 +21,7 @@ import {
 } from '@mui/icons-material';
 import StreetlightMap from './StreetlightMap';
 import AddressInput from './AddressInput';
+import FeedbackBox from './FeedbackBox';
 
 const SimplePathfindingApp = () => {
   const [startLocation, setStartLocation] = useState(null);
@@ -327,6 +328,21 @@ const SimplePathfindingApp = () => {
           </CardContent>
         </Card>
       )}
+
+      {/* Feedback Section */}
+      <Card sx={{ mt: 3 }}>
+        <CardContent>
+          <Typography variant="h6" gutterBottom>
+            📝 Your Feedback
+          </Typography>
+          <FeedbackBox location={endLocation} />
+          {!endLocation && (
+            <Typography color="text.secondary" sx={{ mt: 2, fontSize: '0.875rem' }}>
+              Select a destination to provide location-specific feedback
+            </Typography>
+          )}
+        </CardContent>
+      </Card>
     </Box>
   );
 };

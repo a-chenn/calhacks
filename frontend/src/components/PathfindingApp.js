@@ -92,15 +92,19 @@ const PathfindingApp = () => {
   const getRouteStats = () => {
     if (!routeData) return null;
 
-    const bestRoute = routeData.routes[0];
     return {
-      totalLights: routeData.totalStreetlights,
-      bestRouteLights: bestRoute?.streetlights || 0,
-      bestRouteScore: bestRoute?.score || 0
+      totalLights: routeData.streetlights?.length || 0,
+      path: routeData.route?.overview_polyline?.points || ''
     };
   };
 
   const stats = getRouteStats();
+
+  // Extract the route path from the Google Maps Directions API response
+  const routePath = routeData?.route?.legs?.[0]?.steps?.map(step => ({
+    start: { lat: step.start_location.lat, lng: step.start_location.lng },
+    end: { lat: step.end_location.lat, lng: step.end_location.lng }
+  })) || [];
 
   return (
     <Box sx={{ p: 3 }}>
@@ -110,6 +114,17 @@ const PathfindingApp = () => {
       <Typography variant="subtitle1" color="text.secondary" align="center" sx={{ mb: 4 }}>
         Find the safest, most well-lit routes through Berkeley
       </Typography>
+
+      {/* Add StreetlightMap component */}
+      <Box sx={{ mb: 3, height: '500px' }}>
+        <StreetlightMap
+          startLocation={startLocation}
+          endLocation={endLocation}
+          streetlights={routeData?.streetlights || []}
+          routes={routePath}
+          isLoading={isLoading}
+        />
+      </Box>
 
       <Grid container spacing={3}>
         {/* Input Panel */}
