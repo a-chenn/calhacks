@@ -22,7 +22,9 @@ import {
   Route,
   Directions,
   Phone,
-  Lightbulb
+  Lightbulb,
+  Share,
+  LocationOn
 } from '@mui/icons-material';
 import GoogleMap from './GoogleMap';
 import AddressInput from './AddressInput';
@@ -83,6 +85,35 @@ const SimplePathfindingApp = () => {
   const handleEmergencyCall = () => {
     // Call 911
     window.location.href = 'tel:911';
+  };
+
+  const handleShareLocation = () => {
+    if (navigator.share) {
+      // Use native sharing if available
+      const shareData = {
+        title: 'My Walking Buddy Location',
+        text: `I'm walking from ${startLocation ? `${startLocation.lat.toFixed(4)}, ${startLocation.lng.toFixed(4)}` : 'Unknown'} to ${endLocation ? `${endLocation.lat.toFixed(4)}, ${endLocation.lng.toFixed(4)}` : 'Unknown'}`,
+        url: window.location.href
+      };
+      
+      navigator.share(shareData).catch(console.error);
+    } else {
+      // Fallback: copy to clipboard
+      const locationText = `I'm walking from ${startLocation ? `${startLocation.lat.toFixed(4)}, ${startLocation.lng.toFixed(4)}` : 'Unknown'} to ${endLocation ? `${endLocation.lat.toFixed(4)}, ${endLocation.lng.toFixed(4)}` : 'Unknown'}. Track me at: ${window.location.href}`;
+      
+      navigator.clipboard.writeText(locationText).then(() => {
+        alert('Location copied to clipboard! You can share it with your friend.');
+      }).catch(() => {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = locationText;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        alert('Location copied to clipboard! You can share it with your friend.');
+      });
+    }
   };
 
   const handleFindPath = async (locations = null) => {
@@ -391,14 +422,6 @@ const SimplePathfindingApp = () => {
             </Box>
           </Box>
 
-          {/* Status indicator */}
-          {startLocation && endLocation && (
-            <Alert severity="success" sx={{ mt: 2 }}>
-              <Typography variant="body2">
-                ✅ Both locations selected! Routes will be calculated automatically.
-              </Typography>
-            </Alert>
-          )}
 
           {error && (
             <Alert severity="error" sx={{ mt: 2 }}>
@@ -408,6 +431,46 @@ const SimplePathfindingApp = () => {
         </CardContent>
       </Card>
 
+
+      {/* Share Location Button */}
+      <Card sx={{ mb: 3, backgroundColor: '#e8f5e8' }}>
+        <CardContent sx={{ textAlign: 'center', py: 2 }}>
+          <Typography variant="h6" color="success.main" gutterBottom>
+            <Share sx={{ mr: 1, verticalAlign: 'middle' }} />
+            Share Location
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Share your route with a friend for safety
+          </Typography>
+          <Button
+            variant="contained"
+            color="success"
+            size="large"
+            startIcon={<LocationOn />}
+            onClick={handleShareLocation}
+            disabled={!startLocation || !endLocation}
+            sx={{
+              fontSize: '1.1rem',
+              py: 1.5,
+              px: 4,
+              borderRadius: 2,
+              boxShadow: 3,
+              '&:hover': {
+                boxShadow: 6,
+                transform: 'translateY(-2px)',
+              },
+              transition: 'all 0.2s ease-in-out'
+            }}
+          >
+            Share with Friend
+          </Button>
+          {(!startLocation || !endLocation) && (
+            <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
+              Select both start and end locations to share your route
+            </Typography>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Emergency Button */}
       <Card sx={{ mb: 3, backgroundColor: '#ffebee' }}>
