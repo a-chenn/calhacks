@@ -66,6 +66,16 @@
   border: none !important;
 }
 
+.route-segment-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.route-segment-marker:hover {
+  transform: scale(1.2);
+  transition: transform 0.2s ease;
+}
+
 /* Route selection styling */
 .MuiListItem-root.Mui-selected {
   background-color: rgba(25, 118, 210, 0.08) !important;
@@ -92,20 +102,20 @@
     right: auto;
     bottom: auto;
   }
-  
+
   .streetlight-map-container {
     flex-direction: column;
   }
-  
+
   .map-wrapper {
     order: 1;
     min-height: 400px;
   }
-  
+
   .route-panel {
     order: 2;
   }
-  
+
   .streetlight-panel {
     order: 3;
   }

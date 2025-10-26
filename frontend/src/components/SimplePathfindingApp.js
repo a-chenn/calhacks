@@ -26,6 +26,7 @@ import {
 } from '@mui/icons-material';
 import GoogleMap from './GoogleMap';
 import AddressInput from './AddressInput';
+import FeedbackBox from './FeedbackBox';
 
 const SimplePathfindingApp = () => {
   console.log('🎯 SimplePathfindingApp component rendered');
@@ -520,93 +521,46 @@ const SimplePathfindingApp = () => {
                     <Typography variant="caption" color="text.secondary" display="block">
                       Click a route to show only that route, or click again to deselect
                     </Typography>
-                  )}
-                </Box>
-                
-                <List>
-                  {routesWithStreetlights
-                    .sort((a, b) => b.streetlightCount - a.streetlightCount) // Sort by streetlight count (safest first)
-                    .map((route, sortedIndex) => (
-                    <ListItem 
-                      key={route.routeIndex}
-                      button
-                      onClick={() => handleRouteSelect(route.routeIndex)}
-                      sx={{
-                        borderRadius: 1,
-                        mb: 1,
-                        border: selectedRouteIndex === route.routeIndex ? '2px solid #1976d2' : 
-                               sortedIndex === 0 ? '2px solid #4caf50' : '1px solid #e0e0e0',
-                        backgroundColor: selectedRouteIndex === route.routeIndex ? '#e3f2fd' :
-                                       sortedIndex === 0 ? '#f1f8e9' : 'transparent'
-                      }}
-                    >
-                      <ListItemIcon>
-                        <Box
-                          sx={{
-                            width: 20,
-                            height: 20,
-                            borderRadius: '50%',
-                            backgroundColor: getRouteColor(route.routeIndex),
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: 'white',
-                            fontSize: '12px',
-                            fontWeight: 'bold'
-                          }}
-                        >
-                          {route.routeIndex + 1}
-                        </Box>
-                      </ListItemIcon>
-                      <ListItemText
-                        primary={route.name}
-                        secondary={
-                        <Box>
-                          <Typography variant="body2" color="text.secondary" component="span">
-                            {route.description}
-                          </Typography>
-                          <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                            <Chip 
-                              label={`${route.distance}`}
-                              size="small"
-                              color="primary"
-                              variant="outlined"
-                            />
-                            <Chip 
-                              label={`${route.duration}`}
-                              size="small"
-                              color="secondary"
-                              variant="outlined"
-                            />
-                            <Chip 
-                              label={`${route.streetlightCount} lights`}
-                              size="small"
-                              color={sortedIndex === 0 ? "success" : "default"}
-                              variant={sortedIndex === 0 ? "filled" : "outlined"}
-                              icon={<Lightbulb />}
-                            />
-                            {sortedIndex === 0 && (
-                              <Chip 
-                                label="Safest"
-                                size="small"
-                                color="success"
-                                variant="filled"
-                              />
-                            )}
-                          </Box>
-                        </Box>
-                        }
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                      {route.description}
+                    </Typography>
+                    <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
+                      <Chip
+                        icon={<Lightbulb />}
+                        label={`${route.streetlights} lights`}
+                        size="small"
+                        color="primary"
+                        variant="outlined"
                       />
-                    </ListItem>
-                  ))}
-                </List>
-              </CardContent>
-            </Card>
-          )}
-        </Grid>
-      </Grid>
-
-
+                      <Chip
+                        label={`Score: ${route.score.toFixed(1)}`}
+                        size="small"
+                        color="secondary"
+                        variant="outlined"
+                      />
+                      {route.distance && (
+                        <Chip
+                          label={`${route.distance.toFixed(2)} km`}
+                          size="small"
+                          color="default"
+                          variant="outlined"
+                        />
+                      )}
+                    </Box>
+                    {route.streets && route.streets.length > 0 && (
+                      <Box>
+                        <Typography variant="caption" color="text.secondary">
+                          Streets: {route.streets.join(', ')}
+                        </Typography>
+                      </Box>
+                    )}
+                  </Paper>
+                </Grid>
+              ))}
+            </Grid>
+          </CardContent>
+        </Card>
+      )}
     </Box>
   );
 };

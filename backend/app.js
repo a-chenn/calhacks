@@ -2,13 +2,76 @@ const express = require('express');
 const cors = require('cors');
 const axios = require('axios');
 require('dotenv').config();
+const { addFeedback, getAllFeedback, getFeedbackByLocation } = require('./feedback');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin: 'http://localhost:3000',
+  methods: ['GET', 'POST'],
+  credentials: true
+}));
 app.use(express.json());
+
+// Feedback endpoints
+app.post('/api/feedback', async (req, res) => {
+  try {
+    const { rating, feedback, location } = req.body;
+    
+    // More specific validation
+    if (!rating) {
+      return res.status(400).json({ error: 'Please provide a safety rating' });
+    }
+    
+    if (!location) {
+      return res.status(400).json({ error: 'Please select a location on the map' });
+    }
+    
+    if (!location.lat || !location.lng) {
+      return res.status(400).json({ error: 'Invalid location coordinates' });
+    }
+
+    // Log the received data for debugging
+    console.log('Received feedback:', { rating, feedback, location });
+
+    const newFeedback = await addFeedback({
+      rating,
+      feedback,
+      location
+    });
+
+    // Log the saved feedback for debugging
+    console.log('Saved feedback:', newFeedback);
+
+    res.json(newFeedback);
+  } catch (error) {
+    console.error('Error saving feedback:', error);
+    res.status(500).json({ error: error.message || 'Failed to save feedback' });
+  }
+});
+
+app.get('/api/feedback', async (req, res) => {
+  try {
+    const { lat, lng, radius } = req.query;
+    
+    if (lat && lng) {
+      const nearbyFeedback = await getFeedbackByLocation(
+        parseFloat(lat),
+        parseFloat(lng),
+        radius ? parseFloat(radius) : undefined
+      );
+      res.json(nearbyFeedback);
+    } else {
+      const allFeedback = await getAllFeedback();
+      res.json(allFeedback);
+    }
+  } catch (error) {
+    console.error('Error retrieving feedback:', error);
+    res.status(500).json({ error: 'Failed to retrieve feedback' });
+  }
+});
 
 // Berkeley Streetlights API configuration
 const BERKELEY_API_BASE_URL = 'https://data.cityofberkeley.info/api/v3/views/dz4s-un9u';
