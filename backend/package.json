@@ -1,14 +1,20 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "Safety Dashboard Backend API",
+  "description": "StepRight Backend API",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": ["safety", "dashboard", "api", "berkeley", "streetlights"],
+  "keywords": [
+    "safety",
+    "dashboard",
+    "api",
+    "berkeley",
+    "streetlights"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
