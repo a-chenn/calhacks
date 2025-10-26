@@ -4,13 +4,13 @@ A React-based web application that helps users find the safest walking routes th
 
 ## Features
 
-- 🗺️ **Interactive Google Maps** with route visualization
-- 💡 **Streetlight Analysis** - Routes ranked by streetlight count for safety
-- 🔍 **Address Search** - Google Places Autocomplete integration
-- 📍 **Quick Location Selection** - Preset Berkeley locations
-- 📱 **Share Location** - Share your route with friends for safety
-- 🚨 **Emergency Button** - Quick 911 call functionality
-- 🛣️ **Multiple Routes** - Google Routes API provides alternative paths
+- **Interactive Google Maps** with route visualization
+- **Streetlight Analysis** - Routes ranked by streetlight count for safety
+- **Address Search** - Google Places Autocomplete integration
+- **Quick Location Selection** - Preset Berkeley locations
+- **Share Location** - Share your route with friends for safety
+- **Emergency Button** - Quick 911 call functionality
+- **Multiple Routes** - Google Routes API provides alternative paths
 
 ## Tech Stack
 
