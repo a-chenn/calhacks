@@ -607,61 +607,6 @@ const SimplePathfindingApp = () => {
       </Grid>
 
 
-      {/* Route Details */}
-      {routeData && routeData.routes && (
-        <Card sx={{ mt: 3 }}>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              <Directions sx={{ mr: 1, verticalAlign: 'middle' }} />
-              Route Options
-            </Typography>
-            <Grid container spacing={2}>
-              {routeData.routes.map((route, index) => (
-                <Grid item xs={12} md={4} key={index}>
-                  <Paper sx={{ p: 2, height: '100%' }}>
-                    <Typography variant="h6" gutterBottom>
-                      {route.name}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                      {route.description}
-                    </Typography>
-                    <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
-                      <Chip
-                        icon={<Lightbulb />}
-                        label={`${route.streetlights} lights`}
-                        size="small"
-                        color="primary"
-                        variant="outlined"
-                      />
-                      <Chip
-                        label={`Score: ${route.score.toFixed(1)}`}
-                        size="small"
-                        color="secondary"
-                        variant="outlined"
-                      />
-                      {route.distance && (
-                        <Chip
-                          label={`${route.distance.toFixed(2)} km`}
-                          size="small"
-                          color="default"
-                          variant="outlined"
-                        />
-                      )}
-                    </Box>
-                    {route.streets && route.streets.length > 0 && (
-                      <Box>
-                        <Typography variant="caption" color="text.secondary">
-                          Streets: {route.streets.join(', ')}
-                        </Typography>
-                      </Box>
-                    )}
-                  </Paper>
-                </Grid>
-              ))}
-            </Grid>
-          </CardContent>
-        </Card>
-      )}
     </Box>
   );
 };

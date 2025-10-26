@@ -115,7 +115,8 @@ const GoogleMapComponent = ({
   onLocationSelect,
   streetlights = [],
   routes = [],
-  isLoading = false
+  isLoading = false,
+  selectedRouteIndex = null
 }) => {
   console.log('GoogleMapComponent rendered with streetlights:', streetlights.length);
   
@@ -505,7 +506,7 @@ const GoogleMapComponent = ({
   );
 };
 
-const GoogleMap = ({ startLocation, endLocation, onLocationSelect, streetlights = [], routes = [], isLoading = false }) => {
+const GoogleMap = ({ startLocation, endLocation, onLocationSelect, streetlights = [], routes = [], isLoading = false, selectedRouteIndex = null }) => {
   const [isGoogleMapsLoaded, setIsGoogleMapsLoaded] = useState(false);
 
   useEffect(() => {
@@ -544,6 +545,7 @@ const GoogleMap = ({ startLocation, endLocation, onLocationSelect, streetlights 
         streetlights={streetlights}
         routes={routes}
         isLoading={isLoading}
+        selectedRouteIndex={selectedRouteIndex}
       />
   );
 };
