@@ -96,6 +96,8 @@ const Map = ({ location, isLoading }) => {
   const [currentLocation, setCurrentLocation] = useState(null);
   const [locationError, setLocationError] = useState(null);
   const [isRequestingLocation, setIsRequestingLocation] = useState(false);
+  const [route, setRoute] = useState(null);
+  const [routeDistance, setRouteDistance] = useState(null);
 
   const requestLocation = () => {
     setIsRequestingLocation(true);
