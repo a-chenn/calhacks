@@ -48,6 +48,26 @@ const AddressInput = ({ onSubmit, isLoading }) => {
     }
   }, []);
 
+const handleSafestRoute = async ({ start, end }) => {
+  try {
+    setIsLoading(true);
+    const response = await fetch("https://your-backend-url/api/safest-route", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ start, end }),
+    });
+
+    const data = await response.json();
+    console.log("✅ Safest route result:", data);
+    // TODO: display on map
+  } catch (err) {
+    console.error("Error fetching safest route:", err);
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (startAddress && endAddress && !isLoading) {
