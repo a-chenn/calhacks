@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "app.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "app.js"
+    }
+  ],
+  "env": {
+    "GOOGLE_MAPS_API_KEY": "@google_maps_api_key",
+    "BERKELEY_APP_TOKEN": "@berkeley_app_token"
+  }
+}
