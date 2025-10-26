@@ -62,6 +62,8 @@ const SimplePathfindingApp = () => {
   };
 
   const handlePresetLocationClick = (location, type) => {
+    console.log('🎯 Preset location clicked:', { location, type, currentStart: startLocation, currentEnd: endLocation });
+    
     if (type === 'start') {
       setStartLocation(location);
     } else {
@@ -69,6 +71,14 @@ const SimplePathfindingApp = () => {
     }
     setError(null);
   };
+
+  // Auto-trigger pathfinding when both locations are set
+  useEffect(() => {
+    if (startLocation && endLocation) {
+      console.log('🔄 Both locations set, auto-triggering pathfinding:', { start: startLocation, end: endLocation });
+      handleFindPath({ start: startLocation, end: endLocation });
+    }
+  }, [startLocation, endLocation]);
 
   const handleEmergencyCall = () => {
     // Call 911
@@ -334,9 +344,12 @@ const SimplePathfindingApp = () => {
 
           {/* Preset Location Buttons */}
           <Box sx={{ mt: 3 }}>
-            <Typography variant="subtitle2" gutterBottom sx={{ mb: 2 }}>
+            <Typography variant="subtitle2" gutterBottom sx={{ mb: 2, fontWeight: 'bold' }}>
               <MyLocation sx={{ mr: 1, verticalAlign: 'middle' }} />
               Quick Select Locations
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              Click on any location below to set your start or end point. Routes will be calculated automatically once both are selected.
             </Typography>
             
             <Box sx={{ mb: 2 }}>
@@ -378,6 +391,15 @@ const SimplePathfindingApp = () => {
             </Box>
           </Box>
 
+          {/* Status indicator */}
+          {startLocation && endLocation && (
+            <Alert severity="success" sx={{ mt: 2 }}>
+              <Typography variant="body2">
+                ✅ Both locations selected! Routes will be calculated automatically.
+              </Typography>
+            </Alert>
+          )}
+
           {error && (
             <Alert severity="error" sx={{ mt: 2 }}>
               {error}
@@ -386,47 +408,6 @@ const SimplePathfindingApp = () => {
         </CardContent>
       </Card>
 
-      {/* Manual Pathfinding Button */}
-      <Card sx={{ mb: 3, backgroundColor: '#e3f2fd' }}>
-        <CardContent sx={{ textAlign: 'center', py: 2 }}>
-          <Typography variant="h6" color="primary" gutterBottom>
-            <Route sx={{ mr: 1, verticalAlign: 'middle' }} />
-            Test Pathfinding
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Click to test with sample locations (Downtown Berkeley → Marina)
-          </Typography>
-          <Button
-            variant="contained"
-            color="primary"
-            size="large"
-            startIcon={<Route />}
-            onClick={() => {
-              console.log('🧪 Manual test triggered - button clicked');
-              console.log('🧪 About to call handleFindPath');
-              handleFindPath({
-                start: { lat: 37.8703, lng: -122.2708, name: 'Downtown Berkeley' },
-                end: { lat: 37.8666, lng: -122.3171, name: 'Berkeley Marina' }
-              });
-              console.log('🧪 handleFindPath call completed');
-            }}
-            sx={{
-              fontSize: '1.1rem',
-              py: 1.5,
-              px: 4,
-              borderRadius: 2,
-              boxShadow: 3,
-              '&:hover': {
-                boxShadow: 6,
-                transform: 'translateY(-2px)',
-              },
-              transition: 'all 0.2s ease-in-out'
-            }}
-          >
-            Test Pathfinding
-          </Button>
-        </CardContent>
-      </Card>
 
       {/* Emergency Button */}
       <Card sx={{ mb: 3, backgroundColor: '#ffebee' }}>
@@ -563,9 +544,6 @@ const SimplePathfindingApp = () => {
                         primary={route.name}
                         secondary={
                         <Box>
-                          <Typography variant="body2" color="text.secondary" component="span">
-                            {route.description}
-                          </Typography>
                           <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                             <Chip 
                               label={`${route.distance}`}

@@ -1078,7 +1078,6 @@ app.post('/api/directions', async (req, res) => {
       
       return {
         name: `Route ${index + 1}`,
-        description: `Google Routes API: ${route.routeLabels ? route.routeLabels.join(', ') : 'Walking path'} (Request ${route.requestIndex})`,
         distance: `${distanceMiles} mi`,
         duration: `${durationMinutes} mins`,
         steps: steps,
